@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Office Rota Manager</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #e0dbd4;
+    --border2: #c8c2ba;
+    --text: #1a1917;
+    --text2: #6b6560;
+    --text3: #9e9890;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --accent-txt: #1d4ed8;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141312;
+      --surface: #1f1e1c;
+      --surface2: #2a2825;
+      --border: #333129;
+      --border2: #4a4740;
+      --text: #f0ede8;
+      --text2: #9e9890;
+      --text3: #6b6560;
+      --accent: #3b82f6;
+      --accent-bg: #1e3a5f;
+      --accent-txt: #93c5fd;
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+  }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  h1 {
+    font-family: 'Georgia', serif;
+    font-size: 1.5rem;
+    font-weight: normal;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .app { max-width: 960px; margin: 0 auto; }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .week-nav { display: flex; align-items: center; gap: 6px; }
+  .week-label {
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'Georgia', serif;
+    min-width: 200px;
+    text-align: center;
+    color: var(--text);
+  }
+  .actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 13px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--text);
+    transition: background 0.12s, border-color 0.12s;
+    box-shadow: var(--shadow);
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--border2); }
+  .btn:active { transform: scale(0.98); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { opacity: 0.9; background: var(--accent); }
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .btn-ghost:hover { background: var(--surface2); border-color: var(--border); }
+  .btn-danger { color: #b91c1c; }
+  .btn-danger:hover { background: #fef2f2; border-color: #fecaca; }
+
+  /* Metrics */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+  }
+  .metric .val { font-size: 22px; font-weight: 600; font-family: 'Georgia', serif; }
+  .metric .lbl { font-size: 12px; color: var(--text2); margin-top: 3px; font-family: sans-serif; }
+
+  /* Panels */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .panel-head span { font-size: 13px; font-weight: 600; font-family: sans-serif; display: flex; align-items: center; gap: 6px; }
+  .panel-body { padding: 14px 16px; }
+
+  /* Staff chips */
+  .staff-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 20px;
+    padding: 4px 10px 4px 5px;
+    font-size: 12px;
+    font-family: sans-serif;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .av {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    flex-shrink: 0;
+    font-family: sans-serif;
+  }
+  .dept-tag {
+    font-size: 10px;
+    color: var(--text2);
+    margin-left: 2px;
+    font-family: sans-serif;
+  }
+
+  /* Add row */
+  .add-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  input, select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  input::placeholder { color: var(--text3); }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1rem;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-family: sans-serif;
+  }
+
+  /* Grid */
+  .grid-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    min-width: 580px;
+    font-family: sans-serif;
+  }
+  th {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    padding: 8px 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+  th.name-col { text-align: left; width: 130px; }
+  th.today-h { background: var(--accent-bg) !important; color: var(--accent-txt) !important; }
+  td {
+    border: 1px solid var(--border);
+    padding: 5px 6px;
+    vertical-align: top;
+    background: var(--surface);
+  }
+  td.name-cell { background: var(--surface2); padding: 8px 10px; }
+  td.today-cell { background: var(--accent-bg) !important; }
+
+  /* Slots */
+  .slot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 4px;
+    padding: 3px 6px;
+    margin-bottom: 2px;
+    font-size: 11px;
+    cursor: pointer;
+    border: none;
+    width: 100%;
+    text-align: left;
+    font-family: sans-serif;
+    transition: filter 0.1s;
+  }
+  .slot:hover { filter: brightness(0.92); }
+  .slot i { font-size: 10px; flex-shrink: 0; }
+  .add-slot {
+    width: 100%;
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 11px;
+    color: var(--text3);
+    cursor: pointer;
+    text-align: left;
+    font-family: sans-serif;
+    transition: color 0.1s, background 0.1s;
+  }
+  .add-slot:hover { color: var(--text2); background: var(--surface2); border-color: var(--border2); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(2px);
+  }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    width: 300px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  }
+  .modal h3 { font-size: 15px; font-weight: 600; margin-bottom: 14px; font-family: sans-serif; }
+  .fg { margin-bottom: 11px; }
+  .fg label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 4px; font-family: sans-serif; }
+  .fg input, .fg select { width: 100%; }
+  .modal-date { font-size: 12px; color: var(--text2); margin-top: 6px; font-family: sans-serif; }
+  .mactions { display: flex; gap: 7px; justify-content: flex-end; margin-top: 16px; }
+
+  /* Print styles */
+  @media print {
+    body { background: white; padding: 0.5rem; }
+    .no-print { display: none !important; }
+    .panel { box-shadow: none; border: 1px solid #ccc; }
+    table { min-width: unset; }
+    th.today-h, td.today-cell { background: #eff6ff !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="root" style="position:relative"></div>
+</div>
+
+<script>
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const SHORT = ['Mon','Tue','Wed','Thu','Fri'];
+const SLOT_TYPES = [
+  { label:'In office',   icon:'ti-building',     bg:'#dbeafe', txt:'#1e40af' },
+  { label:'Remote',      icon:'ti-home',          bg:'#d1fae5', txt:'#065f46' },
+  { label:'Out of office',icon:'ti-calendar-off', bg:'#fef3c7', txt:'#92400e' },
+  { label:'Annual leave',icon:'ti-palm-tree',     bg:'#fce7f3', txt:'#9d174d' },
+  { label:'Training',    icon:'ti-school',        bg:'#dcfce7', txt:'#14532d' },
+  { label:'Meeting',     icon:'ti-users',         bg:'#ede9fe', txt:'#4c1d95' },
+];
+const AV_COLORS = [
+  { bg:'#dbeafe', txt:'#1e40af' }, { bg:'#d1fae5', txt:'#065f46' },
+  { bg:'#fef3c7', txt:'#92400e' }, { bg:'#fce7f3', txt:'#9d174d' },
+  { bg:'#dcfce7', txt:'#14532d' }, { bg:'#ede9fe', txt:'#4c1d95' },
+  { bg:'#fee2e2', txt:'#991b1b' },
+];
+const DEPTS = ['Engineering','Marketing','Design','Finance','HR','Operations','Sales','Other'];
+
+let staff = [
+  { id:1, name:'Alice Brown',  dept:'Marketing'   },
+  { id:2, name:'James Lee',    dept:'Engineering' },
+  { id:3, name:'Sofia Patel',  dept:'Design'      },
+  { id:4, name:'Tom Nguyen',   dept:'Engineering' },
+];
+let nid = 5;
+let weekOff = 0;
+let rota = {};
+let modal = null;
+
+/* ── Helpers ── */
+function monOf(off) {
+  const d = new Date(), dow = d.getDay();
+  d.setDate(d.getDate() - (dow === 0 ? 6 : dow - 1) + off * 7);
+  d.setHours(0,0,0,0); return d;
+}
+function dk(base, di) {
+  const d = new Date(base); d.setDate(base.getDate() + di);
+  return d.toISOString().slice(0,10);
+}
+function todayKey() { return new Date().toISOString().slice(0,10); }
+function wLabel(base) {
+  const e = new Date(base); e.setDate(base.getDate() + 4);
+  const f = d => d.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+  return `${f(base)} – ${f(e)}`;
+}
+function initials(n) { return n.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase(); }
+function avCol(i)   { return AV_COLORS[i % AV_COLORS.length]; }
+function getSlots(sid, day) { return (rota[sid]||{})[day] || []; }
+function addSlot(sid, day, slot) {
+  if (!rota[sid]) rota[sid] = {};
+  if (!rota[sid][day]) rota[sid][day] = [];
+  rota[sid][day].push(slot);
+}
+function rmSlot(sid, day, idx) { rota[sid][day].splice(idx, 1); render(); }
+function totalSlots() {
+  let t = 0;
+  Object.values(rota).forEach(d => Object.values(d).forEach(s => t += s.length));
+  return t;
+}
+function scheduled() {
+  return staff.filter(s => Object.values(rota[s.id]||{}).some(sl => sl.length)).length;
+}
+
+/* ── Modal ── */
+function openModal(sid, day) { modal = { sid, day, type:0, note:'' }; render(); }
+function closeModal() { modal = null; render(); }
+function saveModal() {
+  const t = SLOT_TYPES[modal.type];
+  addSlot(modal.sid, modal.day, { type: modal.type, label: modal.note || t.label });
+  modal = null; render();
+}
+
+/* ── Staff ── */
+function rmStaff(id) { staff = staff.filter(s => s.id !== id); delete rota[id]; render(); }
+function doAddStaff() {
+  const n = document.getElementById('ns-input')?.value?.trim();
+  const d = document.getElementById('ns-dept')?.value || 'Other';
+  if (!n) return;
+  staff.push({ id: nid++, name: n, dept: d });
+  render();
+  setTimeout(() => { const el = document.getElementById('ns-input'); if (el) { el.value=''; el.focus(); } }, 30);
+}
+
+/* ── Export ── */
+function doExport() {
+  const base = monOf(weekOff);
+  let csv = 'Name,Department,' + DAYS.join(',') + '\n';
+  staff.forEach(s => {
+    const row = [s.name, s.dept, ...Array.from({length:5}, (_,di) =>
+      getSlots(s.id, dk(base,di)).map(sl => sl.label).join('; ') || ''
+    )];
+    csv += row.map(v => `"${v}"`).join(',') + '\n';
+  });
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `rota-${dk(base,0)}.csv`;
+  a.click();
+}
+
+/* ── Render ── */
+function render() {
+  const base  = monOf(weekOff);
+  const today = todayKey();
+
+  const metricsHtml = `
+    <div class="metrics no-print">
+      <div class="metric"><div class="val">${staff.length}</div><div class="lbl">Team members</div></div>
+      <div class="metric"><div class="val">${scheduled()}</div><div class="lbl">Scheduled</div></div>
+      <div class="metric"><div class="val">${staff.length - scheduled()}</div><div class="lbl">Unscheduled</div></div>
+      <div class="metric"><div class="val">${totalSlots()}</div><div class="lbl">Total entries</div></div>
+    </div>`;
+
+  const staffHtml = `
+    <div class="panel no-print">
+      <div class="panel-head">
+        <span><i class="ti ti-users"></i> Team members</span>
+      </div>
+      <div class="panel-body">
+        <div class="staff-chips">
+          ${staff.map((s,i) => {
+            const c = avCol(i);
+            return `<div class="chip">
+              <div class="av" style="background:${c.bg};color:${c.txt}">${initials(s.name)}</div>
+              ${s.name}<span class="dept-tag">${s.dept}</span>
+              <button class="btn btn-ghost btn-sm btn-danger" style="padding:0 4px;min-width:unset" onclick="rmStaff(${s.id})" title="Remove ${s.name}">
+                <i class="ti ti-x" style="font-size:11px"></i>
+              </button>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="add-row">
+          <input id="ns-input" placeholder="Full name…" style="flex:1;max-width:200px" onkeydown="if(event.key==='Enter')doAddStaff()">
+          <select id="ns-dept" style="max-width:140px">${DEPTS.map(d=>`<option>${d}</option>`).join('')}</select>
+          <button class="btn btn-primary btn-sm" onclick="doAddStaff()">
+            <i class="ti ti-plus"></i> Add
+          </button>
+        </div>
+      </div>
+    </div>`;
+
+  const legendHtml = `
+    <div class="legend no-print">
+      ${SLOT_TYPES.map(t => `
+        <span class="legend-item" style="background:${t.bg};color:${t.txt}">
+          <i class="ti ${t.icon}" style="font-size:10px"></i>${t.label}
+        </span>`).join('')}
+    </div>`;
+
+  const thead = `<tr>
+    <th class="name-col">Name</th>
+    ${SHORT.map((d,di) => {
+      const key = dk(base,di);
+      const isT = key === today;
+      const date = new Date(base); date.setDate(base.getDate()+di);
+      return `<th class="${isT?'today-h':''}">${d} <span style="font-weight:400;opacity:.6">${date.getDate()}</span></th>`;
+    }).join('')}
+  </tr>`;
+
+  const tbody = staff.map((s,si) => {
+    const c = avCol(si);
+    let row = `<tr>
+      <td class="name-cell">
+        <div style="display:flex;align-items:center;gap:7px">
+          <div class="av" style="background:${c.bg};color:${c.txt};width:26px;height:26px;font-size:10px">${initials(s.name)}</div>
+          <div>
+            <div style="font-size:12px;font-weight:600;font-family:sans-serif">${s.name}</div>
+            <div style="font-size:11px;color:var(--text2);font-family:sans-serif">${s.dept}</div>
+          </div>
+        </div>
+      </td>`;
+    for (let di = 0; di < 5; di++) {
+      const day = dk(base,di);
+      const isT = day === today;
+      const slots = getSlots(s.id, day);
+      row += `<td class="${isT?'today-cell':''}">`;
+      slots.forEach((sl,idx) => {
+        const t = SLOT_TYPES[sl.type] || SLOT_TYPES[0];
+        row += `<button class="slot" style="background:${t.bg};color:${t.txt}"
+          title="Click to remove" onclick="rmSlot(${s.id},'${day}',${idx})">
+          <i class="ti ${t.icon}"></i>${sl.label}
+        </button>`;
+      });
+      row += `<button class="add-slot no-print" onclick="openModal(${s.id},'${day}')">+ add</button>`;
+      row += `</td>`;
+    }
+    return row + `</tr>`;
+  }).join('');
+
+  const gridHtml = `
+    <div class="panel">
+      <div class="panel-head no-print">
+        <span><i class="ti ti-layout-grid"></i> Weekly schedule — ${wLabel(base)}</span>
+      </div>
+      <div class="grid-wrap">
+        <table><thead>${thead}</thead><tbody>${tbody}</tbody></table>
+      </div>
+    </div>`;
+
+  const modalHtml = modal ? `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h3>Add entry — ${staff.find(s=>s.id===modal.sid)?.name}</h3>
+        <div class="fg">
+          <label>Type</label>
+          <select onchange="modal.type=+this.value">
+            ${SLOT_TYPES.map((t,i)=>`<option value="${i}"${modal.type===i?' selected':''}>${t.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="fg">
+          <label>Note (optional)</label>
+          <input type="text" placeholder="e.g. 9am–5pm, Client visit…" oninput="modal.note=this.value">
+        </div>
+        <div class="modal-date">
+          ${new Date(modal.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}
+        </div>
+        <div class="mactions">
+          <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary btn-sm" onclick="saveModal()">Save</button>
+        </div>
+      </div>
+    </div>` : '';
+
+  document.getElementById('root').innerHTML = `
+    <div class="topbar no-print">
+      <div class="topbar-left">
+        <h1>Rota</h1>
+        <div class="week-nav">
+          <button class="btn btn-sm" onclick="weekOff--;render()"><i class="ti ti-chevron-left"></i></button>
+          <span class="week-label">${wLabel(base)}</span>
+          <button class="btn btn-sm" onclick="weekOff++;render()"><i class="ti ti-chevron-right"></i></button>
+          <button class="btn btn-sm" onclick="weekOff=0;render()">Today</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-sm" onclick="doExport()"><i class="ti ti-download"></i> Export CSV</button>
+        <button class="btn btn-sm" onclick="window.print()"><i class="ti ti-printer"></i> Print</button>
+      </div>
+    </div>
+    ${metricsHtml}
+    ${staffHtml}
+    ${legendHtml}
+    ${gridHtml}
+    ${modalHtml}`;
+}
+
+render();
+</script>
+</body>
+</html>
